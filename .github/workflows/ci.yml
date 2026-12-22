@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  todo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Dependencias de Python
+        run: pip install -r requirements.txt
+      - name: Compilar
+        run: make compilar
+      - name: Pruebas (incluye descarga del dataset)
+        run: make pruebas
+      - name: make todo (experimentos, gráficas y web)
+        run: make todo
+      - name: Resultados iguales a los del repositorio (salvo tiempos)
+        run: git diff --stat --exit-code -- resultados ':(exclude)resultados/tiempos*'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultados
+          path: |
+            resultados/
+            figuras/
+      - name: Preparar la web para Pages
+        if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  pages:
+    needs: todo
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4

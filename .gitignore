@@ -1,0 +1,19 @@
+# Dataset, apuntes y enunciado: no se suben
+data/
+AED1.Actividad.T4.md
+tema4-grupo3.md
+*.tar.gz
+
+# Compilación
+build/
+bin/
+
+# Datos derivados del dataset (grafo completo) para la web: se generan con make
+resultados/web/
+web/datos/
+
+__pycache__/
+.venv/
+.claude/
+memoria/
+memoria-overleaf.zip
